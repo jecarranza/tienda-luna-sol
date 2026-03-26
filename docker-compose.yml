@@ -1,0 +1,31 @@
+services:
+  # --- SERVICIO 1: TU APP SPRING BOOT ---
+  app-tienda:
+    build: .
+    ports:
+      - "8080:8080" # PuertoPC : PuertoContenedor
+    depends_on:
+      - mysqldb # Espera a que la base de datos inicie antes de arrancar
+    environment:
+      # SOBRESCRIBIMOS LA CONFIGURACIÓN DE TU APPLICATION.PROPERTIES
+      # Fíjate que en lugar de 'localhost' ponemos 'mysqldb' (el nombre del servicio de abajo)
+      - SPRING_DATASOURCE_URL=jdbc:mysql://mysqldb:3306/tienda_luna_sol
+      - SPRING_DATASOURCE_USERNAME=root
+      - SPRING_DATASOURCE_PASSWORD=Pancho5510 # <--- ¡PON TU CONTRASEÑA AQUÍ!
+      - SPRING_JPA_HIBERNATE_DDL_AUTO=update # Para que cree las tablas automáticamente
+      - SECRET_KEY=xPNfpKVioB6UbeceD4fWhyLaNAZrKej95hlVdLPhqFp
+
+  # --- SERVICIO 2: LA BASE DE DATOS MYSQL ---
+  mysqldb:
+    image: mysql:8.0
+    restart: always
+    environment:
+      - MYSQL_DATABASE=tienda_luna_sol
+      - MYSQL_ROOT_PASSWORD=Pancho5510 # <--- ¡LA MISMA CONTRASEÑA DE ARRIBA!
+    ports:
+      - "3307:3306" # Usamos el 3307 en tu PC para que no choque si ya tienes un MySQL instalado
+    volumes:
+      - mysql-data:/var/lib/mysql # Esto guarda los datos aunque apagues el contenedor
+
+volumes:
+  mysql-data:
